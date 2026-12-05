@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rock Paper Scissors</title>
+</head>
+<body>
+    <style>
+    body {
+        background-color: rgb(25, 25, 25);
+        color: white;
+        font-family: Arial;
+        text-align: center;
+    }
+
+    .title {
+        font-size: 30px;
+        font-weight: bold;
+    }
+
+    .move-button {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        border: 3px solid white;
+        background-color: transparent;
+        margin-right: 10px;
+        cursor: pointer;
+    }
+
+    .move-icon {
+        height: 50px;
+    }
+
+    .result {
+        font-size: 25px;
+        font-weight: bold;
+        margin-top: 50px;
+    }
+
+    .score {
+        margin-top: 60px;
+    }
+
+    .reset-score-button, .auto-play-button {
+        background-color: white;
+        border: none;
+        font-size: 15px;
+        padding: 8px 15px;
+        cursor: pointer;
+    }
+    </style>
+    <p class="title">Rock Paper Scissors</p>
+
+    <button id="rock" class="move-button js-rock-button">
+        <img src="images/rock.png" class="move-icon">
+    </button>
+
+    <button id="paper" class="move-button js-paper-button">
+        <img src="images/paper.png" class="move-icon">
+    </button>
+
+    <button id="scissors" class="move-button js-scissors-button">
+        <img src="images/scissors.png" class="move-icon">
+    </button>
+
+    <p id="result" class="js-result result">Start Game</p>
+    <div id="moves" class="js-moves"></div>
+    <p id="score" class="js-score score"></p>
+
+    <button id="reset" class="reset-score-button">Reset Score</button>
+
+    <button id="auto" class="auto-play-button">Auto Play</button>
+
+    <script>
+    'use strict';
+
+    const result = document.querySelector('#result');
+    const moves = document.querySelector('#moves');
+    const gameScore = document.querySelector('#score');
+
+    let isRunning = false;
+    let intervalId;
+
+    let score = JSON.parse(localStorage.getItem('score')) || {
+        wins: 0,
+        losses: 0,
+        draws: 0
+    };
+
+    let {wins, losses, draws} = score;
+
+    const game = ['rock', 'paper', 'scissors'];
+
+    document.body.addEventListener('click', (e) => {
+        if (e.target.id === 'auto') {
+            autoPlay();
+        } else if (e.target.id === 'reset') {
+            reset();
+        } else if (e.target.closest('button')) {
+            play(e.target.closest('button').id)
+        }
+    })
+
+    document.body.addEventListener('keydown', (e) => {
+        if (e.code === 'KeyR') {
+            play('rock');
+        } else if (e.code === 'KeyP') {
+            play('paper');
+        } else if (e.code === 'KeyS') {
+            play('scissors');
+        }
+    })
+
+
+    function randomGame() {
+        let gameRandom = game[Math.floor(Math.random() * game.length)];
+        return gameRandom;
+    }
+
+    function play(user) {
+        let computer = randomGame();
+        let res;
+
+        const gameItem = {
+            rock: 'scissors',
+            scissors: 'paper',
+            paper: 'rock'
+        }
+
+        if (user === computer) {
+            draws++;
+            res = 'Draw';
+        } else if (gameItem[user] === computer) {
+            wins++;
+            res = 'You Win'
+        } else {
+            losses++;
+            res = 'You Losses'
+        }
+        moves.innerHTML = `You
+        <img src='images/${user}.png' class='move-icon'>
+        <img src='images/${computer}.png' class='move-icon'>
+        Computer`;
+
+        result.textContent = res;
+        gameScore.textContent = `Wins: ${wins} Losses: ${losses} Draws: ${draws}`;
+
+        score = {wins, losses, draws};
+        localStorage.setItem('score', JSON.stringify(score));
+        
+    }
+
+    gameScore.textContent = `Wins: ${wins} Losses: ${losses} Draws: ${draws}`;
+
+
+    function autoPlay() {
+        const auto = document.querySelector('#auto');
+
+        if (isRunning === false) {
+            auto.textContent = 'Stop';
+            intervalId = setInterval(() => {
+                let user = randomGame();
+                play(user);
+                isRunning = true;
+            }, 1000);
+        } else {
+            clearInterval(intervalId);
+            auto.textContent = 'Auto Play';
+            isRunning = false;
+        }
+    }
+
+    function reset() {
+        wins = 0;
+        losses = 0;
+        draws = 0;
+
+        moves.innerHTML = '';
+        result.textContent = 'Reset Game';
+
+        gameScore.textContent = `Wins: ${wins} Losses: ${losses} Draws: ${draws}`;
+
+        localStorage.removeItem('score');
+    }
+    </script>
+</body>
+</html>

@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="logo.jpg" type="logo">
+    <title>StepShop</title>
+</head>
+<body>
+
+<style>
+    *{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:100vh;
+    background:linear-gradient(
+        135deg,
+        #0f172a,
+        #1e293b,
+        #334155
+    );
+}
+
+.login-box{
+    width:350px;
+    padding:30px;
+    border-radius:20px;
+
+    background:rgba(255,255,255,.08);
+    backdrop-filter:blur(15px);
+
+    border:1px solid rgba(255,255,255,.15);
+
+    box-shadow:0 8px 32px rgba(0,0,0,.3);
+
+    color:white;
+    text-align:center;
+}
+
+.login-box h2{
+    margin-bottom:20px;
+}
+
+input{
+    width:100%;
+    padding:12px;
+    margin:10px 0;
+    border:none;
+    border-radius:10px;
+    outline:none;
+}
+
+.password-box{
+    position:relative;
+}
+
+.eye{
+    position:absolute;
+    right:12px;
+    top:50%;
+    transform:translateY(-50%);
+    cursor:pointer;
+    user-select:none;
+}
+
+button{
+    width:100%;
+    padding:12px;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+    font-size:16px;
+    font-weight:bold;
+
+    background:#3b82f6;
+    color:white;
+
+    transition:.3s;
+}
+
+button:hover{
+    transform:scale(1.03);
+}
+
+#error{
+    margin-top:15px;
+    color:#ff6b6b;
+    min-height:20px;
+}
+
+.loading{
+    display:none;
+    margin-top:20px;
+}
+
+.loader{
+    width:35px;
+    height:35px;
+
+    border:4px solid rgba(255,255,255,.3);
+    border-top:4px solid white;
+
+    border-radius:50%;
+
+    margin:auto;
+
+    animation:spin 1s linear infinite;
+}
+
+@keyframes spin{
+    from{
+        transform:rotate(0deg);
+    }
+    to{
+        transform:rotate(360deg);
+    }
+}
+
+.shake{
+    animation:shake .4s;
+}
+
+#autor {
+    margin-bottom: 5px;
+}
+
+.contains {
+    display: flex;
+    justify-content: space-between;
+    cursor: pointer;
+}
+
+@keyframes shake{
+    0%{transform:translateX(0);}
+    20%{transform:translateX(-10px);}
+    40%{transform:translateX(10px);}
+    60%{transform:translateX(-10px);}
+    80%{transform:translateX(10px);}
+    100%{transform:translateX(0);}
+}
+</style>
+
+<div class="login-box" id="loginBox">
+
+    <h2>🔐 ავტორიზაცია</h2>
+
+    <form>
+        <input
+        type="text"
+        id="username"
+        placeholder="მომხმარებელი">
+
+        <div class="password-box">
+
+            <input
+                type="password"
+                id="password"
+                placeholder="პაროლი">
+
+            <span class="eye" >
+                👁️
+            </span>
+
+        </div>
+
+        <button id="autor">
+            შესვლა
+        </button>
+    </form>
+
+    
+    
+    <button id="reg">
+        რეგისტრაცია
+    </button>
+
+    <div class="contains">
+        <p id="change">
+            პაროლის შეცვლა
+        </p>
+
+        <p id="del">
+            აქაუნტის წაშლა
+        </p>
+    </div>
+
+
+    <p id="error"></p>
+
+    <div class="loading" id="loading">
+        <div class="loader"></div>
+        <p>იტვირთება...</p>
+    </div>
+
+</div>
+
+<script>
+    'use strict';
+
+const form = document.querySelector('form');
+const userName = document.querySelector('#username');
+const password = document.querySelector('#password');
+const reg = document.querySelector('#reg');
+const info = document.querySelector('#error');
+const eye = document.querySelector('.eye');
+const change = document.querySelector('#change');
+const del = document.querySelector('#del')
+const error = document.querySelector('#error');
+
+let autor = JSON.parse(localStorage.getItem('base')) || [];
+
+let cda = 0;
+let locked = false;
+
+function addName() {
+    const user = userName.value.trim();
+    const pass = password.value.trim();
+    return{user, pass};
+};
+
+function setInfo(text, color) {
+    info.textContent = text;
+    info.style.color = color;
+};
+
+function clearInput() {
+    userName.value = '';
+    password.value = '';
+};
+
+function tvla() {
+    if(locked) return;
+
+    cda++;
+
+    if(cda >= 3) {
+        locked = true;
+
+        let time = 30;
+        error.textContent = `3მცდელობა ${time} ცადეთ`;
+
+        let items = setInterval(() => {
+            time--;
+
+            if(time > 0) {
+                error.textContent = `3მცდელობა ${time} ცადეთ`
+            } else {
+                clearInterval(items)
+                cda = 0;
+                locked = false;
+                error.textContent = 'შეგიძლია ცადო'
+            }
+        }, 1000);
+    }
+    else {
+            error.textContent = `არასწორ მონაცემებია (${cda}/3)`
+    }
+}
+
+form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    
+
+
+    const {user, pass} = addName();
+
+    clearInput();
+
+    const verify = autor.find(item => item.user === user && item.pass === pass);
+
+    if(!verify) {
+        
+        tvla()
+        return;
+    }
+
+    localStorage.setItem('base', JSON.stringify(autor));
+
+    setInfo('სწორეა', 'green');
+    window.location.href = "mtavar.html";
+})
+
+reg.addEventListener('click', () => {
+    const {user, pass} = addName();
+
+    clearInput();
+
+    if(!user || !pass) {
+        setInfo('შეავსე ველი', 'yellow')
+        return;
+    }
+
+    const verify = autor.find(item => item.user === user && item.pass === pass);
+
+    if(verify) {
+        setInfo('დარეგისტრილებული არის', 'red')
+        return;
+    }
+
+    autor.push({user, pass});
+
+    localStorage.setItem('base', JSON.stringify(autor));
+
+    setInfo('დარეგისტრიდით', 'green');
+})
+
+change.addEventListener('click', () => {
+    const {user, pass} = addName();
+
+    clearInput();
+
+    if(!user || !pass) {
+        setInfo('შეავსე ველი', 'yellow');
+        return;
+    }
+
+    const verify = autor.find(item => item.user === user);
+
+    if(!verify) {
+        setInfo('არ დაემთხვა სახელი', 'red');
+        return;
+    }
+
+    verify.pass = pass;
+
+    localStorage.setItem('base', JSON.stringify(autor));
+
+    setInfo('შეიცვალა', 'green');
+})
+
+del.addEventListener('click', () => {
+    const {user, pass} = addName();
+
+    clearInput();
+
+    const verify = autor.findIndex(item => item.user === user && item.pass === pass);
+
+    autor.splice(verify, 1);
+
+    localStorage.setItem('base', JSON.stringify(autor));
+})
+
+eye.addEventListener('click', () => {
+    const show = document.querySelector('#password');
+
+    if (show.type === 'password') {
+        show.type = 'none'
+    } else {
+        show.type = 'password'
+    }
+})
+</script>
+</body>
+</html>
